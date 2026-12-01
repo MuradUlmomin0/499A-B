@@ -53,7 +53,7 @@ def test_incidents_and_operator_actions_survive_reopening(tmp_path):
     ]
 
 
-def test_presenter_advances_without_snapshot_polling(tmp_path):
+def test_automatic_scenario_advances_without_snapshot_polling(tmp_path):
     store = IncidentStore(tmp_path / 'ops.sqlite3')
     lab = AutonomousLab(rng=Random(7), normal_seconds=(2.6, 2.6), learning_seconds=0, store=store)
     try:
@@ -63,6 +63,6 @@ def test_presenter_advances_without_snapshot_polling(tmp_path):
             if any(incident['outcome'] == 'Recovered' for incident in store.history()):
                 return
             sleep(.1)
-        assert False, 'Presenter did not complete recovery on the backend'
+        assert False, 'Automatic scenario did not complete recovery on the backend'
     finally:
         lab.close()

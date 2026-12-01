@@ -19,13 +19,11 @@ Start the local dashboard and open [http://127.0.0.1:8502/](http://127.0.0.1:850
 shield_env/bin/python -m Support.frontend.dashboard
 ```
 
-The repository includes the built interface, saved models, and small replay samples for the demo. Monitoring starts with the server. Choose **Presenter mode** in **Live monitor** to see warning, isolation, and recovery after a 12-second warm-up.
-
-[Two-minute demo script](Support/frontend/QUICK_START.md) · [Dashboard user guide](Support/frontend/USER_GUIDE.md)
+The repository includes the built interface, saved models, and bundled replay samples. Monitoring starts with the server.
 
 [![PRIVATE SHIELD Live monitor](Support/frontend/screenshots/19_visitor_overview.png)](Support/frontend/screenshots/19_visitor_overview.png)
 
-[Presenter isolation](Support/frontend/screenshots/20_autonomous_incident.png) · [N-BaIoT results](Support/frontend/screenshots/18_nbaiot_benchmark.png)
+[Simulated isolation](Support/frontend/screenshots/20_autonomous_incident.png) · [N-BaIoT results](Support/frontend/screenshots/18_nbaiot_benchmark.png)
 
 ## Research findings
 
@@ -63,11 +61,11 @@ The earlier experiments use a 46-feature PyTorch MLP with 34 traffic categories.
 
 Fusion reduced the targeted recall loss compared with FedAvg. Adapted FedMADE had a smaller loss than Fusion in both conditions. Here, **pp** means percentage points. The clients were simulated from a CSV export, and the available identifiers do not establish device or capture independence. [Saved final comparison](Support/results/cp7_v1/analysis/comparison.json)
 
-## Dashboard tour
+## Dashboard
 
 | Page | What you can do |
 | --- | --- |
-| **Live monitor** | Watch six simulated devices report over local UDP. The gateway learns each device's limits for message size and frequency, confirms unusual behavior, and applies the selected response. Presenter mode stages reconnect and checks that readings recover. |
+| **Live monitor** | Six simulated devices report over local UDP. The gateway learns each device's limits, confirms unusual behavior, and applies the selected policy. |
 | **Incidents** | Inspect the saved timeline for an alert and download an HTML report. Confirmed incidents and actions are stored locally in SQLite. |
 | **Devices** | Check when a device last reported, its learned limits, and whether it is critical. Choose monitoring only, approval before isolation, or automatic isolation for noncritical devices. |
 | **Evaluation** | Run Automatic replay, compare two saved models on the same record, or inspect the N-BaIoT charts and calibration results. Automatic replay runs FedAvg on 48 recorded examples and reveals their answers after prediction. |
@@ -109,9 +107,9 @@ shield_env/bin/python -m Support.frontend.verify_demo
 | [Support/frontend/dashboard_web/](Support/frontend/dashboard_web/) | React and TypeScript interface and its built assets |
 | [Support/configs/](Support/configs/) and [Support/tests/](Support/tests/) | Experiment settings and software tests |
 | [data/processed/](data/processed/) | Prepared inputs, including the bundled demo samples |
-| [Others/](Others/) | Course reports and presentations |
+| [Others/](Others/) | Course deliverables |
 
-Full training and research reproduction use separate raw datasets, prepared splits, and archived checkpoints. The lightweight GitHub package contains the assets needed for the dashboard demo. [Research asset inventory and checksums](Support/runtime_manifest.json)
+Full training and research reproduction use separate raw datasets, prepared splits, and archived checkpoints. The dashboard runs with the included assets. [Research asset inventory and checksums](Support/runtime_manifest.json)
 
 ## Edit the frontend
 

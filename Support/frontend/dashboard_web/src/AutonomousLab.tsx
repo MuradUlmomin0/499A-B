@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Activity, Bell, Camera, CircleAlert, CircleCheck, Clock3, Cpu, Droplet, Hourglass, Lightbulb, Lock, Plug, Radio, ShieldCheck, Thermometer } from 'lucide-react'
-import { eventLabels, formatTime, modeLabels, statusLabels, symptoms, type Device, type FleetState, type Incident, type Operation } from './fleet'
+import { eventLabels, formatTime, modeLabels, operationLabels, statusLabels, symptoms, type Device, type FleetState, type Incident, type Operation } from './fleet'
 import './fleet.css'
 
 const deviceIcons: Record<string, typeof Activity> = {
@@ -58,8 +58,6 @@ function IncidentDetails({ incident, device, state }: { incident: Incident; devi
     <h3>Timeline</h3>
     <ol className="fleet-timeline">{incident.timeline.map((event, index) =>
       <li key={index}><span>{eventLabels[event.name]}</span><time>+{event.seconds.toFixed(1)} s</time></li>)}</ol>
-    <h3>How to fix it</h3>
-    {incident.checks.map(check => <ol key={check.kind}>{symptoms[check.kind].steps.map(step => <li key={step}>{step}</li>)}</ol>)}
     {device.status === 'confirmed' && incident.approval_required && <div className="fleet-release">
       <button disabled={disabled} onClick={() => void state.action('approve-isolation', { id: incident.id })}>Approve isolation</button>
       <p>{device.critical ? 'Critical device. Isolation needs approval.' : 'The gateway is waiting for approval.'}</p>
@@ -84,21 +82,20 @@ export function AutonomousLab({ state, onEvaluate }: { state: FleetState; onEval
   const activeIncidents = fleet?.incidents.filter(row => row.outcome !== 'Recovered') ?? []
   const incident = activeIncidents.find(row => row.id === selected) ?? activeIncidents.at(-1) ?? fleet?.incident
   const device = fleet?.devices.find(node => node.key === incident?.device_key)
-  const step = device?.status === 'quarantined'
-    ? (device.can_release ? '5 of 6 · Simulating the fix' : '4 of 6 · Device isolated')
-    : device?.status === 'probation' ? '5 of 6 · Checking recovery'
-    : incident?.outcome === 'Recovered' ? '6 of 6 · Device recovered'
-    : device?.status === 'confirmed' ? '3 of 6 · Alert confirmed'
-    : warning ? '2 of 6 · Warning'
-    : learning ? 'Getting ready · Learning normal readings'
-    : '1 of 6 · Normal activity'
+  const scenarioStatus = device?.status === 'quarantined' ? 'Device isolated'
+    : device?.status === 'probation' ? 'Checking recovery'
+    : incident?.outcome === 'Recovered' ? 'Device recovered'
+    : device?.status === 'confirmed' ? 'Alert confirmed'
+    : warning ? 'Unusual readings'
+    : learning ? 'Learning baseline'
+    : 'Normal activity'
 
   return <div className="fleet-view">
     <header className="monitor-hero">
       <div className="monitor-title">
         <span className="ops-badge"><Activity aria-hidden="true" size={15} />Simulation</span>
         <h1>Live monitor</h1>
-        <p>Monitor six simulated devices and see how the gateway responds to unusual activity.</p>
+        <p>Six simulated devices connected to a local gateway.</p>
       </div>
       <div className="fleet-preview">
         <h2>Fleet status</h2>
@@ -115,17 +112,15 @@ export function AutonomousLab({ state, onEvaluate }: { state: FleetState; onEval
         <select value={fleet?.operation === 'demo' || fleet?.operation === 'presenter' ? fleet.operation : 'monitoring'}
           disabled={state.busy || state.disconnected || !status}
           onChange={event => void state.action('operation', { operation: event.target.value as Operation })}>
-          <option value="monitoring">Monitoring</option><option value="demo">Demo mode</option>
-          <option value="presenter">Presenter mode</option>
+          {Object.entries(operationLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
       </label>
-      <span>{fleet?.operation === 'presenter' ? 'Presenter uses automatic isolation for noncritical devices.' :
+      <span>{fleet?.operation === 'presenter' ? 'Automatic isolation for noncritical devices' :
         fleet ? modeLabels[fleet.mode] : 'Waiting for the gateway'}</span>
       {status && (!fleet || fleet.error) && <button disabled={state.busy || state.disconnected}
         onClick={() => void state.action('operation', { operation: 'monitoring' })}>Restart monitoring</button>}
     </section>
-    {fleet?.operation === 'presenter' && <p className="ops-presenter" role="status"><strong>{step}</strong>
-      <span>This run uses a short warm-up and stages recovery for the presentation.</span></p>}
+    {fleet?.operation === 'presenter' && <p className="ops-scenario" role="status">{scenarioStatus}</p>}
     {fleet?.error && <p className="ops-error" role="alert">{fleet.error}</p>}
 
     {!fleet && !status && !state.disconnected && <div className="ops-skeleton" role="status"><span>Loading the fleet…</span><i /><i /><i /></div>}
@@ -156,7 +151,7 @@ export function AutonomousLab({ state, onEvaluate }: { state: FleetState; onEval
       </section>
     </div>}
     {fleet && <details className="review-process">
-      <summary>How this run is separated</summary>
+      <summary>Process IDs</summary>
       <p>Simulator process {fleet.generator_pid} sends local readings. Gateway process {fleet.gateway_pid} checks the timing and size independently.</p>
     </details>}
     <section className="ops-evidence" aria-label="Evaluation highlights">

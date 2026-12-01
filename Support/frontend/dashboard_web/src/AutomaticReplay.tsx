@@ -98,7 +98,7 @@ export function AutomaticReplay() {
       </div>
     </section>}
     {scores && <section className="panel replay-results" aria-label="Revealed replay results">
-      <div className="panel-head"><h2>Results</h2><span>48 records in this demo</span></div>
+      <div className="panel-head"><h2>Results</h2><span>48 recorded examples</span></div>
       <dl>
         <div><dt>Attacks caught</dt><dd>{scores.counts.caught}</dd></div>
         <div><dt>Attacks missed</dt><dd>{scores.counts.missed}</dd></div>

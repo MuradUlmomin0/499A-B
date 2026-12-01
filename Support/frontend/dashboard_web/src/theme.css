@@ -4,12 +4,9 @@
   color: #fbfbf5;
 }
 
-.sidebar nav button,
-.sidebar .ops-help-links button { color: #d2d3c9; }
+.sidebar nav button { color: #d2d3c9; }
 
-.sidebar .ops-help-links { border-color: #393b33; }
-.sidebar nav button:hover:not([aria-current]),
-.sidebar .ops-help-links button:hover { background: #34362e; color: #fff; }
+.sidebar nav button:hover:not([aria-current]) { background: #34362e; color: #fff; }
 .sidebar nav button[aria-current="page"] { background: var(--action); border-color: var(--action); color: var(--action-ink); }
 .sidebar :is(button, a):focus-visible { outline-color: var(--action); }
 .brand-mark { border-color: transparent; }

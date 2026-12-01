@@ -383,7 +383,7 @@ class AutonomousLab:
             if operation not in OPERATIONS:
                 raise ValueError("Choose a valid operating mode.")
             if operation == "presenter" and len(self._settings["critical"]) == len(PROFILES):
-                raise ValueError("Presenter mode needs a noncritical device.")
+                raise ValueError("An automatic scenario needs a noncritical device.")
             if self._controller is None:
                 self._stop.clear()
                 self._controller = Thread(target=self._run_controller, daemon=True)
@@ -453,7 +453,7 @@ class AutonomousLab:
                     device = next(row for row in snapshot["devices"] if row["key"] == incident["device_key"])
                     if self._operation == "presenter" and device["can_release"] and not device["critical"]:
                         try:
-                            self._detector.release(now, incident["id"], actor="Presenter mode")
+                            self._detector.release(now, incident["id"], actor="Scenario controller")
                         except ValueError:
                             # A new reading can change eligibility between the snapshot and release.
                             continue
@@ -475,7 +475,7 @@ class AutonomousLab:
             raise ValueError("Choose a valid response mode and devices.")
         with self._lock:
             if self._operation == "presenter":
-                raise ValueError("Leave Presenter mode before editing settings.")
+                raise ValueError("Settings are locked during an automatic scenario.")
             settings = {"mode": mode, "critical": sorted(set(critical))}
             if self._store is not None:
                 self._store.save_settings(settings)

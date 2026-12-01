@@ -8,7 +8,7 @@ rows to include six traffic classes, a model disagreement, and a mistake. The
 inference endpoint receives only the features. The answer button reads a
 separate label file after both models predict. Example 7 shows disagreement.
 Example 6 shows both models raising an attack alert while guessing the wrong
-attack category. The selection is for the demo. Training and final-test results
+attack category. The selected records form a small comparison set. Training and final-test results
 are recorded in CP7.
 
 Rebuild the examples from the project root by passing the frozen validation

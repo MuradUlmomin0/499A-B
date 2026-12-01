@@ -1,4 +1,4 @@
-import { eventLabels, symptoms, type Incident } from './fleet'
+import { eventLabels, incidentEvents, incidentOperationLabel, symptoms, type Incident } from './fleet'
 
 export type EvidenceReport = {
   example: number;
@@ -50,7 +50,7 @@ export function reportHtml(report: EvidenceReport): string {
 ${report.models.length ? `<table><thead><tr><th>Model</th><th>Predicted category</th><th>Score</th><th>Flagged</th><th>Correctness</th></tr></thead><tbody>${predictionRows}</tbody></table>` : '<p class="muted">No model predictions recorded.</p>'}</section>
 <section><h2>Model identity</h2><div class="identities">${identities || '<p class="muted">No model identities recorded.</p>'}</div></section>
 <section><h2>Input sensitivity</h2>${probe}</section>
-<footer class="note">This recorded example was selected for the demo. The model scores compare possible answers. The measurement test shows how these two models respond to a change on this example.</footer>
+<footer class="note">This report covers one selected validation record and any input sensitivity measurements collected for it.</footer>
 </main></body></html>`;
 }
 
@@ -74,12 +74,12 @@ function downloadHtml(content: string, filename: string): void {
 export function downloadIncident(incident: Incident) {
   const item = (values: unknown[]) => `<tr>${values.map(value => `<td>${escapeHtml(value)}</td>`).join('')}</tr>`
   const checks = incident.checks.map(check => item([symptoms[check.kind].title, check.observed, check.limit])).join('')
-  const activity = incident.events.map(event => item([event.at, eventLabels[event.name], event.actor])).join('')
+  const activity = incidentEvents(incident).map(event => item([event.at, eventLabels[event.name], event.actor])).join('')
   const content = `<!doctype html><html lang="en"><meta charset="utf-8"><title>PRIVATE SHIELD incident</title>
   <style>body{margin:2rem auto;max-width:56rem;padding:0 1rem;color:#16232c;font:16px system-ui}table{width:100%;border-collapse:collapse}td,th{padding:.7rem;text-align:left;border-bottom:1px solid #d5dce2}h2{margin-top:2rem}</style>
   <main><h1>PRIVATE SHIELD incident report</h1><p>${escapeHtml(incident.device_name)} · ${escapeHtml(incident.outcome)}</p>
   <p>Confirmed ${escapeHtml(incident.confirmed_at)} · Warning to alert ${escapeHtml(incident.confirmation_seconds)} s</p>
-  <p>Run ${escapeHtml(incident.operation)} · Approved by ${escapeHtml(incident.approved_by ?? '—')}</p>
+  <p>Run ${escapeHtml(incidentOperationLabel(incident.operation))} · Approved by ${escapeHtml(incident.approved_by ?? '—')}</p>
   <h2>Checks that triggered the alert</h2><table><thead><tr><th>Symptom</th><th>Observed</th><th>Limit</th></tr></thead><tbody>${checks}</tbody></table>
   <h2>Action history</h2><table><thead><tr><th>Time (UTC)</th><th>Action</th><th>Source</th></tr></thead><tbody>${activity}</tbody></table></main></html>`
   downloadHtml(content, `private-shield-incident-${incident.id}.html`)

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ClipboardList, Download } from 'lucide-react'
 import { errorMessage, request } from './api'
 import { DeviceStatus } from './AutonomousLab'
-import { eventLabels, formatTime, modeLabels, symptoms, type FleetState, type Incident, type Mode, type Settings } from './fleet'
+import { eventLabels, formatTime, incidentEvents, incidentOperationLabel, modeLabels, symptoms, type FleetState, type Incident, type Mode, type Settings } from './fleet'
 import { downloadIncident } from './report'
 
 export function Incidents() {
@@ -56,9 +56,9 @@ export function Incidents() {
     </section>}
     {incident && <section className="panel ops-detail">
       <div className="panel-head"><h2>{incident.device_name}</h2><button onClick={() => downloadIncident(incident)}><Download size={16} />Download incident report</button></div>
-      <p>{incident.operation === 'presenter' ? 'Presenter scenario' : incident.operation === 'demo' ? 'Demo scenario' : 'Monitoring'} · {incident.outcome}</p>
+      <p>{incidentOperationLabel(incident.operation)} · {incident.outcome}</p>
       <h3>Action history</h3>
-      <ol>{incident.events.map((event, index) =>
+      <ol>{incidentEvents(incident).map((event, index) =>
         <li key={index}>{new Date(event.at).toLocaleString()} · {eventLabels[event.name]} · {event.actor}</li>)}</ol>
       <p className="muted">The time in the table starts at the gateway’s first warning. Actions are labeled by their local source.</p>
     </section>}
@@ -79,7 +79,7 @@ function SettingsForm({ fleetState, initial }: { fleetState: FleetState; initial
   }}>
     <h2>Settings</h2>
     <p>Set the response for new alerts. Critical devices require approval before isolation.</p>
-    {fleet?.operation === 'presenter' && <p>Switch to Monitoring or Demo mode to edit these settings.</p>}
+    {fleet?.operation === 'presenter' && <p>Settings are locked during an automatic scenario.</p>}
     <fieldset disabled={disabled}>
       <label className="field">Response mode<select value={mode} onChange={event => { setMode(event.target.value as Mode); setSaved(false) }}>
         {Object.entries(modeLabels).map(([key, label]) => <option value={key} key={key}>{label}</option>)}

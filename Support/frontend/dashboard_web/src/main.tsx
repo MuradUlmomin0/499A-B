@@ -6,7 +6,6 @@ import { AutomaticReplay } from './AutomaticReplay'
 import { request, errorMessage, type Bootstrap } from './api'
 import { Compare } from './Compare'
 import { Incidents, Inventory } from './OperationsViews'
-import { Glossary, HelpLink, Tour } from './Guide'
 import { useFleet } from './fleet'
 import { version } from '../package.json'
 import { PacketReplay } from './PacketReplay'
@@ -45,7 +44,7 @@ function Evaluation({ initial = 'Automatic replay' }: { initial?: (typeof evalua
   }, [showSamples, bootstrap])
 
   return <>
-    <header className="page-header operations-heading"><div><h1>Evaluation</h1><p>Watch saved models check recorded traffic, then see where their alerts help and where they miss.</p></div></header>
+    <header className="page-header operations-heading"><div><h1>Evaluation</h1><p>Saved-model predictions and held-out benchmark results.</p></div></header>
     <nav className="review-switch" aria-label="Evaluation views">
       {evaluations.map(name => <button key={name} aria-current={name === view ? 'page' : undefined}
         onClick={() => setView(name)}>{name}</button>)}
@@ -65,11 +64,11 @@ function Evaluation({ initial = 'Automatic replay' }: { initial?: (typeof evalua
 function Research() {
   const [open, setOpen] = useState<string[]>([])
   return <>
-    <header className="page-header operations-heading"><div><h1>Research / About</h1><p>Read how the project was tested and what the results cover.</p></div></header>
+    <header className="page-header operations-heading"><div><h1>Research / About</h1><p>Research methods, results, and limitations.</p></div></header>
     <section className="panel review-overview">
       <h2>About PRIVATE SHIELD</h2>
       <p>PRIVATE SHIELD studies how federated IoT detectors respond to corrupted training labels and how alert thresholds transfer to held-out devices.</p>
-      <p>Federated learning combines model updates from clients that train on their own data. Evaluation runs saved models on recorded traffic. Live monitor demonstrates device monitoring and isolation in a simulated fleet.</p>
+      <p>Federated learning combines model updates from clients that train on their own data. Evaluation runs saved models on recorded traffic. The live gateway monitors and isolates devices in a simulated fleet.</p>
       <div className="review-links">
         <a href="/PRIVATE_SHIELD_NBaIoT_Manuscript.pdf">Research paper</a>
         <a href="https://github.com/MuradUlmomin0/499A-B">GitHub</a>
@@ -100,17 +99,7 @@ function Research() {
 function Dashboard() {
   const [view, setView] = useState<(typeof views)[number]['id']>('live')
   const [initialEvidence, setInitialEvidence] = useState<(typeof evaluations)[number]>('Automatic replay')
-  const [help, setHelp] = useState<'tour' | 'glossary' | null>(null)
-  const [firstVisit, setFirstVisit] = useState(() => {
-    try { return localStorage.getItem('private-shield-tour') === null }
-    catch { return false }
-  })
   const state = useFleet()
-
-  function markTourSeen() {
-    setFirstVisit(false)
-    try { localStorage.setItem('private-shield-tour', 'seen') } catch { /* Session state is sufficient. */ }
-  }
 
   function navigate(next: (typeof views)[number]['id']) {
     setView(next)
@@ -127,26 +116,17 @@ function Dashboard() {
           </button>
         )}
       </nav>
-      <div className="ops-help-links"><HelpLink label="Glossary" onClick={() => setHelp('glossary')} />
-        <HelpLink label="Take the tour" onClick={() => { markTourSeen(); navigate('live'); setHelp('tour') }} /></div>
     </aside>
     <main className="workspace">
       {state.disconnected && <p role="alert" className="ops-error"><Unplug size={18} aria-hidden="true" /><strong>Backend disconnected</strong> Trying to reconnect. Any readings on screen may be out of date.</p>}
       {state.error && <p role="alert" className="ops-error">{state.error}</p>}
-      {view === 'live' && <>
-        <AutonomousLab state={state} onEvaluate={() => { setInitialEvidence('N-BaIoT results'); navigate('evaluation') }} />
-        {firstVisit && <section className="ops-welcome"><span>New here? See how an alert moves from detection to recovery.</span>
-          <button onClick={() => { markTourSeen(); setHelp('tour') }}>Start the tour</button>
-          <button onClick={markTourSeen}>Dismiss</button></section>}
-      </>}
+      {view === 'live' && <AutonomousLab state={state} onEvaluate={() => { setInitialEvidence('N-BaIoT results'); navigate('evaluation') }} />}
       {view === 'incidents' && <Incidents />}
       {view === 'devices' && <Inventory state={state} />}
       {view === 'evaluation' && <Evaluation key={initialEvidence} initial={initialEvidence} />}
       {view === 'research' && <Research />}
-      <footer className="ops-footer"><span>PRIVATE SHIELD v{version}</span><button onClick={() => navigate('research')}>About the project</button></footer>
+      <footer className="ops-footer">PRIVATE SHIELD v{version}</footer>
     </main>
-    {help === 'tour' && <Tour onClose={() => setHelp(null)} onNavigate={navigate} />}
-    {help === 'glossary' && <Glossary onClose={() => setHelp(null)} />}
   </div>
 }
 

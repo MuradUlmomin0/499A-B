@@ -176,13 +176,13 @@ class PredictionService:
         data = self._demo(faculty=True)
         answers = load_json(path.read_text())['rows']
         if len(answers) != len(data.dataset) or not 0 <= row_index < len(answers):
-            raise FrontendError('Faculty replay answer is unavailable.')
+            raise FrontendError('The recorded label is unavailable.')
         answer = answers[row_index]
         class_names = data.manifest.contract.class_names
         label_id = answer['true_class_id']
         if (answer['row_index'] != row_index or type(label_id) is not int
                 or not 0 <= label_id < len(class_names) or answer['true_class_name'] != class_names[label_id]):
-            raise FrontendError('Faculty replay answer does not match the class contract.')
+            raise FrontendError('The recorded label does not match the class contract.')
         return answer
 
     def faculty_sensitivity(self, row_index, group, target):

@@ -41,19 +41,31 @@ export const eventLabels: Record<EventName, string> = {
   isolated: 'Device isolated', released: 'Device reconnected', resolved: 'Normal readings verified',
   ended: 'Run ended before recovery',
 }
+export const operationLabels: Record<Operation, string> = {
+  monitoring: 'Monitoring', demo: 'Scenario', presenter: 'Automatic scenario',
+}
+
 export const symptoms = {
   reporting_burst: {
     title: 'Readings arrived too often',
     causes: 'A retry loop, a reporting setting, or excessive traffic.',
-    steps: ['Check how often the device is set to report.', 'Look for retries or repeated messages in the device logs.',
-      'Restore the usual reporting interval and verify the count stays within its limit.'],
   },
   large_payload: {
     title: 'Messages were too large',
     causes: 'A software update, unexpected fields, or a message format change.',
-    steps: ['Check the size and contents of a normal reading.', 'Review settings or updates that added fields.',
-      'Restore the usual message format and verify the size stays within its limit.'],
   },
+}
+
+export function incidentOperationLabel(operation: string) {
+  return operation === 'single' ? operationLabels.demo : operationLabels[operation as Operation] ?? operation
+}
+
+export function incidentEvents(incident: Incident) {
+  return incident.events.map(event => (
+    incident.operation === 'presenter' && event.name === 'released' && event.actor !== 'Local operator'
+      ? { ...event, actor: 'Scenario controller' }
+      : event
+  ))
 }
 
 export function formatTime(time: string | null) {
