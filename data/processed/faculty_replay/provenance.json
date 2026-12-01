@@ -1,0 +1,108 @@
+{
+  "scan": {
+    "partition": "validation",
+    "start_inclusive": 0,
+    "end_exclusive": 20000,
+    "selection": "first occurrence of each named class, first disagreement, first error; deduplicate in order"
+  },
+  "source_sha256": {
+    "validation.manifest.json": "f155c631830f4bb3d0fb806183579f6855f6b0458afd47d0e3edf6a9f2ceffd4",
+    "validation_features.npy": "12851a4743e362472c1994cf1db3fbd495c07d0df8d163f834d85edc199444cb",
+    "validation_labels.npy": "106685e84cb2be202fda26a3966a4e9f64e5d652c9f6eacd38dfb721646b00c4"
+  },
+  "model_sha256": {
+    "fedavg": "ebcd0b9c33cc351721c34208ed312a70f4ff6b76ca4436ac01751e78f39270ee",
+    "fedmade": "8d19dea035db04c1c2f2acb61df5223a4d07634b69e6dab94858f9d1d155f004"
+  },
+  "predictions": [
+    {
+      "row_index": 0,
+      "fedavg": {
+        "class_id": 1,
+        "class_name": "BenignTraffic"
+      },
+      "fedmade": {
+        "class_id": 1,
+        "class_name": "BenignTraffic"
+      }
+    },
+    {
+      "row_index": 1,
+      "fedavg": {
+        "class_id": 6,
+        "class_name": "DDoS-ICMP_Flood"
+      },
+      "fedmade": {
+        "class_id": 6,
+        "class_name": "DDoS-ICMP_Flood"
+      }
+    },
+    {
+      "row_index": 2,
+      "fedavg": {
+        "class_id": 10,
+        "class_name": "DDoS-SYN_Flood"
+      },
+      "fedmade": {
+        "class_id": 10,
+        "class_name": "DDoS-SYN_Flood"
+      }
+    },
+    {
+      "row_index": 3,
+      "fedavg": {
+        "class_id": 20,
+        "class_name": "DoS-TCP_Flood"
+      },
+      "fedmade": {
+        "class_id": 20,
+        "class_name": "DoS-TCP_Flood"
+      }
+    },
+    {
+      "row_index": 4,
+      "fedavg": {
+        "class_id": 25,
+        "class_name": "Mirai-udpplain"
+      },
+      "fedmade": {
+        "class_id": 25,
+        "class_name": "Mirai-udpplain"
+      }
+    },
+    {
+      "row_index": 5,
+      "fedavg": {
+        "class_id": 26,
+        "class_name": "Recon-HostDiscovery"
+      },
+      "fedmade": {
+        "class_id": 26,
+        "class_name": "Recon-HostDiscovery"
+      }
+    },
+    {
+      "row_index": 6,
+      "fedavg": {
+        "class_id": 19,
+        "class_name": "DoS-SYN_Flood"
+      },
+      "fedmade": {
+        "class_id": 10,
+        "class_name": "DDoS-SYN_Flood"
+      }
+    },
+    {
+      "row_index": 7,
+      "fedavg": {
+        "class_id": 10,
+        "class_name": "DDoS-SYN_Flood"
+      },
+      "fedmade": {
+        "class_id": 10,
+        "class_name": "DDoS-SYN_Flood"
+      }
+    }
+  ],
+  "note": "Curated illustrative validation examples, selected using model outputs. Not a benchmark or an unbiased performance estimate; no final-test records were read."
+}

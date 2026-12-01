@@ -23,7 +23,7 @@ def page(app,name):
 
 
 def test_overview_reports_actual_demo_contract():
-    app=boot()
+    app=page(boot(),'Overview')
     assert [m.value for m in app.metric]==['20','46','34']
     text=' '.join(str(x.value) for x in app.markdown)
     assert 'simulated' in text and 'MLP' in text

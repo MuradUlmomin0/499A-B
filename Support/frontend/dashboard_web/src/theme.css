@@ -1,0 +1,127 @@
+.sidebar {
+  background: #171816;
+  border-color: #30322c;
+  color: #fbfbf5;
+}
+
+.sidebar nav button,
+.sidebar .ops-help-links button { color: #d2d3c9; }
+
+.sidebar .ops-help-links { border-color: #393b33; }
+.sidebar nav button:hover:not([aria-current]),
+.sidebar .ops-help-links button:hover { background: #34362e; color: #fff; }
+.sidebar nav button[aria-current="page"] { background: var(--action); border-color: var(--action); color: var(--action-ink); }
+.sidebar :is(button, a):focus-visible { outline-color: var(--action); }
+.brand-mark { border-color: transparent; }
+
+.monitor-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(285px, .87fr);
+  gap: .85rem;
+  margin-bottom: 1.25rem;
+}
+
+.monitor-title,
+.fleet-preview {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 11px;
+  box-shadow: 0 7px 19px rgb(21 21 17 / 10%);
+}
+
+.monitor-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(1.25rem, 3vw, 2.1rem) clamp(1.25rem, 3vw, 2.1rem) 2.5rem;
+  border: 1px solid #252620;
+  background: #171816;
+  color: #fafaf5;
+}
+
+/* Angular shading echoes the reference while leaving the title and status clear. */
+.monitor-title::before {
+  position: absolute;
+  inset: 0 0 0 28%;
+  z-index: -1;
+  background:
+    linear-gradient(136deg, transparent 23%, rgb(255 255 255 / 7%) 23% 48%, transparent 48%),
+    linear-gradient(136deg, transparent 59%, rgb(255 255 255 / 5%) 59% 77%, transparent 77%);
+  content: "";
+  pointer-events: none;
+}
+
+.monitor-title::after {
+  position: absolute;
+  inset: auto 0 1.04rem;
+  height: 3px;
+  background: var(--action);
+  clip-path: polygon(0 0, 37% 0, 35% 100%, 0 100%);
+  content: "";
+  pointer-events: none;
+}
+
+.monitor-title h1 {
+  margin-top: .65rem;
+  font-size: clamp(2.35rem, 5vw, 4.05rem);
+  font-weight: 790;
+  line-height: 1.03;
+  letter-spacing: -.06em;
+}
+
+.monitor-title p {
+  max-width: 42ch;
+  margin-top: .64rem;
+  color: #d0d2c9;
+  font-size: clamp(.89rem, 1.5vw, 1rem);
+  line-height: 1.53;
+}
+
+.monitor-title .ops-badge {
+  border-color: #79744a;
+  background: #282920;
+  color: #fff28b;
+}
+
+.fleet-preview {
+  padding: 1.15rem 1.12rem 1.05rem;
+  border: 1px solid #b79e00;
+  background: var(--action);
+  color: var(--action-ink);
+}
+
+.fleet-preview h2 { margin: 0 0 .62rem .08rem; font-size: .88rem; font-weight: 720; }
+
+.fleet-device { background: var(--surface-muted); }
+.fleet-device.suspicious { background: var(--warning-soft); }
+.fleet-device.confirmed, .fleet-device.quarantined { background: var(--danger-soft); }
+.fleet-device-icon { background: var(--surface); border-color: var(--border); }
+.fleet-incident > .panel-head { background: #23241f; color: #fafaf5; border-bottom-color: #23241f; }
+.ops-evidence { background: var(--highlight); }
+.calibration-review > .panel-head { background: var(--highlight); }
+.calibration-comparison > div:nth-child(2) dd { color: var(--accent); }
+
+.recharts-default-tooltip {
+  background: var(--surface) !important;
+  border-color: var(--outline) !important;
+  border-radius: 8px;
+  color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .monitor-hero { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+  .monitor-title { padding: 1rem 1rem 2.05rem; }
+  .monitor-title h1 { font-size: clamp(2rem, 9vw, 3.5rem); }
+  .monitor-title p { margin-top: .45rem; }
+  .monitor-title::after { bottom: .72rem; }
+  .fleet-preview { padding: .85rem .8rem .8rem; }
+}
+
+@media (max-width: 420px) {
+  .ops-stats > div { padding: .48rem .5rem; }
+  .ops-stats dt { gap: .3rem; }
+  .ops-stats dt svg { width: .75rem; }
+}

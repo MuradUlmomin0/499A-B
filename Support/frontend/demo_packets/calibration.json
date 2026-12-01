@@ -1,0 +1,24 @@
+{
+  "source": "IoT-23 CTU-IoT-Malware-Capture-21-1",
+  "reference": "IoT-23 CTU-Honeypot-Capture-7-1 (Somfy-01)",
+  "total": 60,
+  "clip_start": 1538573123,
+  "selection": "First uniquely matched malicious connection start",
+  "source_inputs": {
+    "pcap_sha256": "40b6928cedcda03fe5ded8a9994ec007a6d784028f37cbc00bbe3a26a7893023",
+    "labels_sha256": "b63db259aead078f50fc150aa97ace4d1f69576e1245334962759d978ce437eb"
+  },
+  "thresholds": {
+    "packets": 22,
+    "bytes": 5980
+  },
+  "reference_capture": {
+    "sha256": "0ec756ff0e26fc6c7d985178a35206bd7bc5b8a33cc5c7a23d6bb0b103db2a2a",
+    "records": 8276,
+    "first_second": 1562159754,
+    "last_second": 1562164842,
+    "complete_seconds": 5087,
+    "eligible_nonempty_complete_seconds": 965,
+    "nearest_rank": 956
+  }
+}

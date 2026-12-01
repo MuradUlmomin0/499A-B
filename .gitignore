@@ -43,6 +43,18 @@ __pycache__/
 /data/processed/demo_predict/*
 !/data/processed/demo_predict/features.npz
 !/data/processed/demo_predict/manifest.json
+!/data/processed/faculty_replay/
+/data/processed/faculty_replay/*
+!/data/processed/faculty_replay/features.npz
+!/data/processed/faculty_replay/manifest.json
+!/data/processed/faculty_replay/answers.json
+!/data/processed/faculty_replay/provenance.json
+!/data/processed/automatic_replay/
+/data/processed/automatic_replay/*
+!/data/processed/automatic_replay/features.npz
+!/data/processed/automatic_replay/manifest.json
+!/data/processed/automatic_replay/answers.json
+!/data/processed/automatic_replay/provenance.json
 /data/processed/research_cp1_v1/*
 !/data/processed/research_cp1_v1/preprocessing.json
 

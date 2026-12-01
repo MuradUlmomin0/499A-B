@@ -11,7 +11,7 @@ if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
 
 import streamlit as st
 
-from Support.frontend import service
+from Support.frontend import lab_view, replay, service
 
 
 @st.cache_resource(max_entries=1)
@@ -41,8 +41,7 @@ def overview(api):
 | FedMADE (adapted) | Uses class prediction patterns to estimate client usefulness. |
 | Temporal trust | Uses changes over rounds to adjust client trust. |
 | Fusion | Blends temporal weights and class-utility weights equally. |''')
-    st.write('Use **Predict traffic** for saved-model inference, **Saved research results** for the '
-             'completed comparisons, and **Training history** for recorded validation curves.')
+    st.write('Open **Traffic replay** to watch saved-model predictions. Open **Live sensor lab** to see the gateway check simulated readings.')
     st.info('This is a local demonstration using prepared traffic features. The clients are simulated; '
             'the CSV data cannot establish independence between physical devices or captures.')
     if summary['testing_only']:st.warning('This package contains testing-only synthetic demo inputs.')
@@ -68,6 +67,7 @@ def predict(api,key):
                'These unlabeled demo records do not provide a detection accuracy.')
     display=view.frame[['row_index','class_id','class_name','model_score']].rename(columns={
         'row_index':'Record','class_id':'Class ID','class_name':'Predicted category','model_score':'Model score'})
+    display['Record'] = display['Record'] + 1
     st.dataframe(display,hide_index=True,width='stretch',column_config={
         'Model score':st.column_config.NumberColumn(format='%.4f')})
     st.download_button('Download predictions CSV',data=view.csv_bytes(),
@@ -97,6 +97,18 @@ def results():
     st.bar_chart(frame.set_index('Model')[['Target recall drop (pp)']],y_label='Target recall drop (pp)')
     st.write('The attack changed DoS-HTTP_Flood training labels to BenignTraffic on two of ten clients '
              'in rounds 4–20, after three honest rounds. Holdout labels were unchanged.')
+    with st.expander('Attack alerts and false alarms'):
+        st.caption('One alert means the 34-class prediction was an attack class. Percentages are means across three seeds.')
+        state = st.radio('Training labels', ['Poisoned', 'Clean'], horizontal=True, key='alert_training')
+        try:
+            alerts = service.load_alert_results(ROOT, condition, state.lower())
+        except service.FrontendError as exc:
+            st.info(str(exc))
+        else:
+            st.dataframe(alerts, hide_index=True, width='stretch', column_config={
+                col: st.column_config.NumberColumn(format='%.2f') for col in alerts if col != 'Model'
+            })
+            st.caption('Each run used 698,914 attack records and 26,078 benign records. These are record-level results.')
     st.info('In these recorded experiments, fusion reduced mean target-recall damage compared with FedAvg '
             'and temporal trust. Adapted FedMADE had less damage than fusion. Some rare classes still '
             'had zero recall, so these results do not establish reliable detection of every attack.')
@@ -120,23 +132,34 @@ def history(key):
 
 
 def main():
-    st.set_page_config(page_title='PRIVATE SHIELD',page_icon='🛡️',layout='wide')
+    st.set_page_config(page_title='PRIVATE SHIELD',layout='wide')
     st.title('PRIVATE SHIELD')
-    st.caption('Local federated intrusion-detection demonstration')
     api=prediction_service();catalog=api.catalog();available=[c.key for c in catalog if c.available]
     with st.sidebar:
-        st.header('PRIVATE SHIELD')
-        page=st.radio('Navigate',['Overview','Predict traffic','Saved research results','Training history'],key='page')
-        if st.session_state.get('model') not in available:st.session_state['model']=available[0] if available else None
-        key=st.selectbox('Saved model',available,key='model',format_func=lambda k:service.MODELS[k][0],disabled=not available)
-        st.caption('Clean IID · seed 42 · final-round model')
-        absent=[c.label for c in catalog if not c.available]
-        if absent:st.caption('Not included: '+', '.join(absent))
-        st.divider()
-        st.caption('CPU inference · up to 20 records · local browser')
+        page=st.radio('View', ['Traffic replay', 'Live sensor lab', 'Predict traffic',
+                             'Saved research results', 'Training history', 'Overview'], key='page')
+        key = st.session_state.get('_selected_model')
+        if key not in available:
+            key = available[0] if available else None
+        if page in ('Traffic replay', 'Predict traffic', 'Training history'):
+            if st.session_state.get('model') not in available:
+                st.session_state['model'] = key
+            key = st.selectbox('Saved model', available, key='model',
+                               format_func=lambda name: service.MODELS[name][0], disabled=not available)
+            st.session_state['_selected_model'] = key
+            st.caption('Clean IID · seed 42 · final-round model')
+            absent = [choice.label for choice in catalog if not choice.available]
+            if absent:
+                st.caption('Unavailable models · ' + ', '.join(absent))
+    if page != 'Traffic replay' and '_replay' in st.session_state:
+        st.session_state['_replay']['running'] = False
+    if page != 'Live sensor lab' and '_lab' in st.session_state:
+        st.session_state['_lab']['running'] = False
     if st.session_state.get('_prediction_model')!=key:
         st.session_state['_prediction']=None;st.session_state['_prediction_model']=key
-    if page=='Overview':overview(api)
+    if page=='Traffic replay':replay.show(api,key)
+    elif page=='Live sensor lab':lab_view.show()
+    elif page=='Overview':overview(api)
     elif page=='Predict traffic':predict(api,key)
     elif page=='Saved research results':results()
     else:history(key)

@@ -1,0 +1,43 @@
+{
+  "collision_summary": {
+    "distinct_label_keys_matched": 3284,
+    "label_keys_with_multiple_rows": 0,
+    "matched_keys_with_multiple_packets": 0
+  },
+  "join": "exact microsecond timestamp and directional IPv4 TCP/UDP source/destination address and ports",
+  "label_rows": {
+    "benign": {
+      "ambiguous_collision_rows": 0,
+      "eligible_label_rows": 3271,
+      "ineligible_non_ipv4_or_non_tcp_udp": 1,
+      "total_label_rows": 3272,
+      "unique_coverage_all_rows": 0.9993887530562348,
+      "unique_one_to_one_rows": 3270,
+      "unmatched_rows": 1
+    },
+    "malicious": {
+      "ambiguous_collision_rows": 0,
+      "eligible_label_rows": 14,
+      "ineligible_non_ipv4_or_non_tcp_udp": 0,
+      "total_label_rows": 14,
+      "unique_coverage_all_rows": 1.0,
+      "unique_one_to_one_rows": 14,
+      "unmatched_rows": 0
+    }
+  },
+  "labels_sha256": "b63db259aead078f50fc150aa97ace4d1f69576e1245334962759d978ce437eb",
+  "limitations": [
+    "Only connection-start matches are checked; no packet labels are assigned.",
+    "Label strings are source claims, not incident verification.",
+    "No inference, traffic transmission, model training, tolerance matching, or replay is performed.",
+    "No IPv6, non-TCP/UDP, or noninitial IPv4 fragments are matched.",
+    "Unique joins do not establish provenance, incident truth, or model compatibility."
+  ],
+  "packet_counts": {
+    "all_packets": 50277,
+    "eligible_ipv4_tcp_udp": 41063,
+    "non_ipv4": 9146,
+    "other_ipv4_protocol": 68
+  },
+  "pcap_sha256": "40b6928cedcda03fe5ded8a9994ec007a6d784028f37cbc00bbe3a26a7893023"
+}
